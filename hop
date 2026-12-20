@@ -12,7 +12,7 @@ local placeId = game.PlaceId
 local guiName = "PlsDonateAllInOneGui"
 
 -- Ganti dengan link Pastebin raw skrip ini agar auto-hop tetap jalan otomatis
-local SCRIPT_RAW_URL = "https://pastebin.com/raw/XXXXXXX"
+local SCRIPT_RAW_URL = "https://raw.githubusercontent.com/neantsynt/hop/refs/heads/main/hop"
 
 -- ============================================================
 -- CONFIG & RIWAYAT SERVER
