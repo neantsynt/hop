@@ -24,6 +24,7 @@ local config = {
 	AntiAfk = true,
 	MinPremium = 3,
 	CheckDelay = 4,
+	LastEmoteId = "",
 	Visited = {}
 }
 
@@ -39,6 +40,7 @@ local function loadConfig()
 			config.AntiAfk = (data.AntiAfk ~= false)
 			config.MinPremium = tonumber(data.MinPremium) or 3
 			config.CheckDelay = tonumber(data.CheckDelay) or 4
+			config.LastEmoteId = tostring(data.LastEmoteId or "")
 			config.Visited = (type(data.Visited) == "table") and data.Visited or {}
 		end
 	end
@@ -63,7 +65,7 @@ if game.JobId ~= "" and not table.find(config.Visited, game.JobId) then
 end
 
 -- ============================================================
--- SAFE PARENT & UI (ANTI-HIDE)
+-- SAFE PARENT & UI (ANTI-HIDE, TANPA STROKE PANEL)
 -- ============================================================
 local function getSafeParent()
 	if gethui then return gethui() end
@@ -91,23 +93,19 @@ ScreenGui:GetPropertyChangedSignal("Enabled"):Connect(function()
 end)
 
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 248, 0, 245)
-MainFrame.Position = UDim2.new(0.05, 0, 0.35, 0)
+MainFrame.Size = UDim2.new(0, 256, 0, 344)
+MainFrame.Position = UDim2.new(0.05, 0, 0.28, 0)
 MainFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Parent = ScreenGui
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 6)
 
-local Stroke = Instance.new("UIStroke", MainFrame)
-Stroke.Color = Color3.fromRGB(68, 68, 68)
-Stroke.Thickness = 1
-
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(0.78, 0, 0, 28)
 Title.Position = UDim2.new(0.05, 0, 0, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "DONATE SUITE (TOGGLES)"
+Title.Text = "DONATE SUITE"
 Title.TextColor3 = Color3.fromRGB(240, 240, 240)
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 11
@@ -117,7 +115,7 @@ Title.Parent = MainFrame
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 22, 0, 22)
 CloseBtn.Position = UDim2.new(1, -27, 0, 3)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 42)
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
 CloseBtn.Font = Enum.Font.GothamBold
@@ -127,7 +125,7 @@ Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
 
 local function makeToggle(yPos, label, active)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(0.9, 0, 0, 30)
+	btn.Size = UDim2.new(0.9, 0, 0, 29)
 	btn.Position = UDim2.new(0.05, 0, 0, yPos)
 	btn.Font = Enum.Font.GothamBold
 	btn.TextSize = 11
@@ -143,13 +141,13 @@ local function makeToggle(yPos, label, active)
 	return btn, paint
 end
 
-local HopBtn, paintHop     = makeToggle(34,  "AUTO-HOP PREMIUM", config.AutoHop)
-local LiteBtn, paintLite   = makeToggle(70,  "LITE MAP (NO SFX)",  config.LiteMap)
-local AfkBtn, paintAfk     = makeToggle(106, "ANTI-AFK",         config.AntiAfk)
+local HopBtn, paintHop   = makeToggle(34,  "AUTO-HOP PREMIUM", config.AutoHop)
+local LiteBtn, paintLite = makeToggle(68,  "LITE MAP (NO SFX)",  config.LiteMap)
+local AfkBtn, paintAfk   = makeToggle(102, "ANTI-AFK",         config.AntiAfk)
 
 local MinLabel = Instance.new("TextLabel")
-MinLabel.Size = UDim2.new(0.55, 0, 0, 26)
-MinLabel.Position = UDim2.new(0.05, 0, 0, 142)
+MinLabel.Size = UDim2.new(0.55, 0, 0, 24)
+MinLabel.Position = UDim2.new(0.05, 0, 0, 137)
 MinLabel.BackgroundTransparency = 1
 MinLabel.Text = "Minimal Premium:"
 MinLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
@@ -159,8 +157,8 @@ MinLabel.TextXAlignment = Enum.TextXAlignment.Left
 MinLabel.Parent = MainFrame
 
 local MinBox = Instance.new("TextBox")
-MinBox.Size = UDim2.new(0.32, 0, 0, 26)
-MinBox.Position = UDim2.new(0.63, 0, 0, 142)
+MinBox.Size = UDim2.new(0.32, 0, 0, 24)
+MinBox.Position = UDim2.new(0.63, 0, 0, 137)
 MinBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 MinBox.Text = tostring(config.MinPremium)
 MinBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -171,8 +169,8 @@ MinBox.Parent = MainFrame
 Instance.new("UICorner", MinBox).CornerRadius = UDim.new(0, 4)
 
 local HopNowBtn = Instance.new("TextButton")
-HopNowBtn.Size = UDim2.new(0.9, 0, 0, 26)
-HopNowBtn.Position = UDim2.new(0.05, 0, 0, 174)
+HopNowBtn.Size = UDim2.new(0.9, 0, 0, 25)
+HopNowBtn.Position = UDim2.new(0.05, 0, 0, 166)
 HopNowBtn.BackgroundColor3 = Color3.fromRGB(34, 34, 34)
 HopNowBtn.Text = "SCAN & HOP SEKARANG"
 HopNowBtn.TextColor3 = Color3.fromRGB(235, 235, 235)
@@ -181,9 +179,53 @@ HopNowBtn.TextSize = 10
 HopNowBtn.Parent = MainFrame
 Instance.new("UICorner", HopNowBtn).CornerRadius = UDim.new(0, 4)
 
+-- Pemisah Emote / Pose
+local Divider = Instance.new("Frame")
+Divider.Size = UDim2.new(0.9, 0, 0, 1)
+Divider.Position = UDim2.new(0.05, 0, 0, 198)
+Divider.BackgroundColor3 = Color3.fromRGB(48, 48, 48)
+Divider.BorderSizePixel = 0
+Divider.Parent = MainFrame
+
+local EmoteBox = Instance.new("TextBox")
+EmoteBox.Size = UDim2.new(0.9, 0, 0, 26)
+EmoteBox.Position = UDim2.new(0.05, 0, 0, 205)
+EmoteBox.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+EmoteBox.Text = config.LastEmoteId
+EmoteBox.PlaceholderText = "Masukkan ID Emote Marketplace"
+EmoteBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+EmoteBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 130)
+EmoteBox.Font = Enum.Font.Gotham
+EmoteBox.TextSize = 11
+EmoteBox.ClearTextOnFocus = false
+EmoteBox.Parent = MainFrame
+Instance.new("UICorner", EmoteBox).CornerRadius = UDim.new(0, 4)
+
+local PlayEmoteBtn = Instance.new("TextButton")
+PlayEmoteBtn.Size = UDim2.new(0.43, 0, 0, 28)
+PlayEmoteBtn.Position = UDim2.new(0.05, 0, 0, 237)
+PlayEmoteBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 42)
+PlayEmoteBtn.Text = "PLAY EMOTE"
+PlayEmoteBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+PlayEmoteBtn.Font = Enum.Font.GothamBold
+PlayEmoteBtn.TextSize = 10
+PlayEmoteBtn.Parent = MainFrame
+Instance.new("UICorner", PlayEmoteBtn).CornerRadius = UDim.new(0, 4)
+
+local StopEmoteBtn = Instance.new("TextButton")
+StopEmoteBtn.Size = UDim2.new(0.43, 0, 0, 28)
+StopEmoteBtn.Position = UDim2.new(0.52, 0, 0, 237)
+StopEmoteBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+StopEmoteBtn.Text = "STOP ANIMATION"
+StopEmoteBtn.TextColor3 = Color3.fromRGB(15, 15, 15)
+StopEmoteBtn.Font = Enum.Font.GothamBold
+StopEmoteBtn.TextSize = 10
+StopEmoteBtn.Parent = MainFrame
+Instance.new("UICorner", StopEmoteBtn).CornerRadius = UDim.new(0, 4)
+
 local StatusLabel = Instance.new("TextLabel")
-StatusLabel.Size = UDim2.new(0.9, 0, 0, 34)
-StatusLabel.Position = UDim2.new(0.05, 0, 0, 204)
+StatusLabel.Size = UDim2.new(0.9, 0, 0, 62)
+StatusLabel.Position = UDim2.new(0.05, 0, 0, 273)
 StatusLabel.BackgroundTransparency = 1
 StatusLabel.Text = "Status: Siap."
 StatusLabel.TextColor3 = Color3.fromRGB(175, 175, 175)
@@ -191,6 +233,7 @@ StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 10
 StatusLabel.TextWrapped = true
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.TextYAlignment = Enum.TextYAlignment.Top
 StatusLabel.Parent = MainFrame
 
 -- Drag
@@ -236,8 +279,7 @@ local function applyLiteMap(enable)
 			savedLighting = {
 				GlobalShadows = Lighting.GlobalShadows,
 				EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
-				EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
-				Technology = pcall(function() return Lighting.Technology end) and Lighting.Technology or nil
+				EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale
 			}
 		end
 		pcall(function()
@@ -312,7 +354,7 @@ local function applyLiteMap(enable)
 				Workspace.StreamingTargetRadius = savedStreaming.Target
 			end)
 		end
-		StatusLabel.Text = "Lite Map OFF (efek baru tidak lagi dibersihkan)."
+		StatusLabel.Text = "Lite Map OFF."
 	end
 end
 
@@ -342,7 +384,127 @@ task.spawn(function()
 end)
 
 -- ============================================================
--- 3. AUTO-HOP PREMIUM FINDER
+-- 3. EMOTE / POSE PLAYER (MARKETPLACE ID + FALLBACK)
+-- ============================================================
+local activeTrack = nil
+
+local function stopActiveEmote()
+	if activeTrack then
+		pcall(function()
+			activeTrack:Stop(0.15)
+			activeTrack:Destroy()
+		end)
+		activeTrack = nil
+	end
+
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local animator = hum and hum:FindFirstChildOfClass("Animator")
+	if animator then
+		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+			pcall(function()
+				track:Stop(0.15)
+			end)
+		end
+	end
+	StatusLabel.Text = "Emote dihentikan."
+end
+
+local function resolveAnimationId(rawInput)
+	local cleanId = tostring(rawInput or ""):match("%d+")
+	if not cleanId then return nil, nil, "ID tidak valid." end
+
+	local assetUri = "rbxassetid://" .. cleanId
+	local getObjs = getobjects or (game and game.GetObjects)
+	if getObjs then
+		local ok, objs = pcall(getObjs, game, assetUri)
+		if ok and type(objs) == "table" and #objs > 0 then
+			for _, obj in ipairs(objs) do
+				if obj:IsA("Animation") and obj.AnimationId ~= "" then
+					return obj.AnimationId, tonumber(cleanId), nil
+				end
+				for _, desc in ipairs(obj:GetDescendants()) do
+					if desc:IsA("Animation") and desc.AnimationId ~= "" then
+						return desc.AnimationId, tonumber(cleanId), nil
+					end
+				end
+			end
+		end
+	end
+
+	return assetUri, tonumber(cleanId), nil
+end
+
+local function playEmote(rawInput)
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		StatusLabel.Text = "Karakter belum siap."
+		return
+	end
+
+	local animUri, numId, err = resolveAnimationId(rawInput)
+	if not animUri then
+		StatusLabel.Text = "Emote gagal: " .. tostring(err)
+		return
+	end
+
+	stopActiveEmote()
+
+	if numId and hum.PlayEmoteAndGetAnimTrackById then
+		local okEmote, tracks = pcall(function()
+			return hum:PlayEmoteAndGetAnimTrackById(numId)
+		end)
+		if okEmote and tracks then
+			if type(tracks) == "table" and #tracks > 0 then
+				activeTrack = tracks[1]
+				activeTrack.Looped = true
+			elseif typeof(tracks) == "AnimationTrack" then
+				activeTrack = tracks
+				activeTrack.Looped = true
+			end
+			config.LastEmoteId = tostring(numId)
+			saveConfig()
+			StatusLabel.Text = "Memutar emote katalog ID: " .. tostring(numId)
+			return
+		end
+	end
+
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = hum
+	end
+
+	local anim = Instance.new("Animation")
+	anim.AnimationId = animUri
+
+	local ok, track = pcall(function()
+		return animator:LoadAnimation(anim)
+	end)
+	if not ok or not track then
+		StatusLabel.Text = "Gagal memuat ID " .. tostring(numId or rawInput) .. " (cek rig/akses aset)."
+		return
+	end
+
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = true
+	activeTrack = track
+
+	local playOk = pcall(function()
+		track:Play(0.15)
+	end)
+	if playOk then
+		config.LastEmoteId = tostring(numId or rawInput)
+		saveConfig()
+		StatusLabel.Text = "Memutar animasi: " .. animUri
+	else
+		StatusLabel.Text = "Emote ditolak rig/game."
+	end
+end
+
+-- ============================================================
+-- 4. AUTO-HOP PREMIUM FINDER
 -- ============================================================
 local function countPremiumPlayers()
 	local count = 0
@@ -455,10 +617,19 @@ HopNowBtn.MouseButton1Click:Connect(function()
 	hopServer()
 end)
 
+PlayEmoteBtn.MouseButton1Click:Connect(function()
+	playEmote(EmoteBox.Text)
+end)
+
+StopEmoteBtn.MouseButton1Click:Connect(function()
+	stopActiveEmote()
+end)
+
 CloseBtn.MouseButton1Click:Connect(function()
 	isClosed = true
 	config.AutoHop = false
 	saveConfig()
+	stopActiveEmote()
 	if liteConn then liteConn:Disconnect() end
 	if idleConn then idleConn:Disconnect() end
 	ScreenGui:Destroy()
